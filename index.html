@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8"/>
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'"/>
+        
+        <title>MyLS-Status</title>
+        <script src="asset/js/chart.min.js"></script>
+        <link rel="stylesheet" href="asset/css/style.css" />
+    </head>
+    <body>
+        <div id="wrapper">
+            <div class="container">
+                <div class="row">
+                    <h2>Network Speed (Mbps)</h2>
+                    <select id="ifaceSelect"></select>
+                    <canvas id="netChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </body>
+    <script src="asset/js/renderer.js"></script>
+</html>

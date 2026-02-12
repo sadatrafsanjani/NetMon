@@ -1,0 +1,40 @@
+{
+  "name": "NetMon",
+  "porductName": "NetMon",
+  "version": "1.0.0",
+  "description": "Network Monitor",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "clean": "rimraf dist"
+  },
+  "author": "Rafsanjani",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^40.2.1",
+    "electron-builder": "^25.1.8",
+    "electron-reload": "^2.0.0-alpha.1",
+    "rimraf": "^6.1.2"
+  },
+  "build": {
+    "appId": "com.rafsan.netmon",
+    "dmg": {
+      "title": "${productName} ${version}",
+      "icon": "build/icon.icns"
+    },
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "NetMon.exe"
+    }
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.3",
+    "systeminformation": "^5.30.7"
+  }
+}
