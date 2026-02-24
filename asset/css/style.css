@@ -1,5 +1,105 @@
 @import "../../node_modules/bootstrap/dist/css/bootstrap.min.css";
 
 #wrapper {
-    margin: 0 auto;
+    height: 100%;
+}
+
+html, body {
+    margin: 0;
+    height: 100%;
+    background: #000;
+    font-family: "Segoe UI", sans-serif;
+    color: #fff;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex: 0 0 auto;
+}
+
+.title h2 {
+    margin: 0;
+    font-weight: 600;
+}
+
+.subtitle {
+    font-size: 12px;
+    opacity: 0.5;
+}
+
+select {
+    background: #121821;
+    color: #fff;
+    border: 1px solid #1f2935;
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.iface select {
+    min-width: 150px;
+    text-align: right; /* if you want text inside select aligned right */
+}
+
+.live-stats {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.stat .value {
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.stat .label {
+    font-size: 12px;
+    opacity: 0.6;
+}
+
+.download .value {
+    color: #00ff9d;
+}
+
+.upload .value {
+    color: #00b3ff;
+}
+
+
+.chart-wrapper {
+    flex: 1;
+    position: relative;
+    border-radius: 14px;
+    margin-top: 20px;
+    background-image: repeating-linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.08),
+            rgba(255, 255, 255, 0.08) 1px,
+            transparent 1px,
+            transparent 25px
+    ),
+    repeating-linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.12),
+            rgba(255, 255, 255, 0.12) 1px,
+            transparent 1px,
+            transparent 100px
+    );
+    overflow: hidden;
+}
+
+canvas {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
 }

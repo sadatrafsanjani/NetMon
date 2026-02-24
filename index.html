@@ -3,7 +3,6 @@
     <head>
         <meta charset="UTF-8"/>
         <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'"/>
-        
         <title>MyLS-Status</title>
         <script src="asset/js/chart.min.js"></script>
         <link rel="stylesheet" href="asset/css/style.css" />
@@ -11,11 +10,36 @@
     <body>
         <div id="wrapper">
             <div class="container">
-                <div class="row">
-                    <h2>Network Speed (Mbps)</h2>
-                    <select id="ifaceSelect"></select>
+                <!-- Header -->
+                <div class="header">
+                    <div class="title">
+                        <h2>NetMon</h2>
+                        <span class="subtitle">Network Monitor</span>
+                    </div>
+
+                    <div class="iface">
+                        <select id="ifaceSelect"></select>
+                    </div>
+                </div>
+
+                <!-- Live Speed Display -->
+                <div class="live-stats">
+                    <div class="stat download">
+                        <div class="value" id="liveDown">0.00</div>
+                        <div class="label">Mbps ↓</div>
+                    </div>
+
+                    <div class="stat upload">
+                        <div class="value" id="liveUp">0.00</div>
+                        <div class="label">Mbps ↑</div>
+                    </div>
+                </div>
+
+                <!-- Chart -->
+                <div class="chart-wrapper">
                     <canvas id="netChart"></canvas>
                 </div>
+
             </div>
         </div>
     </body>

@@ -1,10 +1,16 @@
 let smoothDownload = null;
 let smoothUpload = null;
 let smoothMax = 10;
+
 const ALPHA = 0.25;
 const MAX_ALPHA = 0.2;
 
 const ifaceSelect = document.getElementById("ifaceSelect");
+const ctx = document.getElementById("netChart").getContext("2d");
+const liveDown = document.getElementById("liveDown");
+const liveUp = document.getElementById("liveUp");
+
+/* ---------------- INTERFACE SELECT ---------------- */
 
 (async () => {
     const interfaces = await window.networkAPI.getInterfaces();
@@ -23,58 +29,86 @@ const ifaceSelect = document.getElementById("ifaceSelect");
 })();
 
 ifaceSelect.addEventListener("change", (e) => {
+    smoothDownload = null;
+    smoothUpload = null;
+    smoothMax = 10;
+
+    chart.data.labels = [];
+    chart.data.datasets[0].data = [];
+
     window.networkAPI.selectInterface(e.target.value);
 });
 
+/* ---------------- GITHUB STYLE GLOW ---------------- */
 
+const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+gradient.addColorStop(0, "rgba(0,255,157,0.35)");
+gradient.addColorStop(1, "rgba(0,255,157,0)");
 
-const ctx = document.getElementById("netChart").getContext("2d");
-
-const data = {
-    labels: [],
-    datasets: [
-        {
-            label: "Download (Mbps)",
-            data: [],
-            tension: 0.4,
-            pointRadius: 0,
-            borderWidth: 2
-        },
-        {
-            label: "Upload (Mbps)",
-            data: [],
-            tension: 0.4,
-            pointRadius: 0,
-            borderWidth: 2
-        }
-    ]
+const glowPlugin = {
+    id: "glow",
+    beforeDatasetsDraw(chart) {
+        const { ctx } = chart;
+        ctx.save();
+        ctx.shadowColor = "#00ff9d";
+        ctx.shadowBlur = 15;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+    },
+    afterDatasetsDraw(chart) {
+        chart.ctx.restore();
+    }
 };
+
+/* ---------------- CHART CONFIG ---------------- */
 
 const chart = new Chart(ctx, {
     type: "line",
-    data,
+    data: {
+        labels: [],
+        datasets: [
+            {
+                data: [],
+                borderColor: "#00ff9d",
+                backgroundColor: gradient,
+                borderWidth: 2,
+                fill: true,
+                tension: 0.45,
+                cubicInterpolationMode: 'monotone',
+                pointRadius: 0
+            }
+        ]
+    },
     options: {
         animation: false,
-        scales: {
-            y: {
-                grid: { color: "rgba(255,255,255,0.05)" },
-                beginAtZero: true,
-                max: smoothMax
-            },
-            x: {
-                grid: { display: false }
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: {
+            padding: {
+                top: 20,
+                bottom: 0,
+                left: 0,
+                right: 0
             }
+        },
+        plugins: {
+            legend: { display: false },
+            tooltip: { enabled: false }
+        },
+        scales: {
+            x: { display: false },
+            y: { display: false, beginAtZero: true }
         }
-    }
+    },
+    plugins: [glowPlugin]
 });
 
-window.networkAPI.onData((net) => {
-    const time = new Date(net.timestamp).toLocaleTimeString();
+/* ---------------- DATA UPDATE ---------------- */
 
+window.networkAPI.onData((net) => {
     const rawDown = Number(net.download);
     const rawUp = Number(net.upload);
 
-    // EMA for speeds
     smoothDownload =
         smoothDownload === null
             ? rawDown
@@ -85,40 +119,31 @@ window.networkAPI.onData((net) => {
             ? rawUp
             : ALPHA * rawUp + (1 - ALPHA) * smoothUpload;
 
-    const currentPeak = Math.max(smoothDownload, smoothUpload);
 
-    // EMA for Y-axis max (+ headroom)
-    const targetMax = Math.max(5, currentPeak * 1.25);
+    liveDown.textContent = smoothDownload.toFixed(2);
+    liveUp.textContent = smoothUpload.toFixed(2);
+
+    const currentPeak = smoothDownload;
+    const targetMax = Math.max(5, currentPeak * 1.4);
 
     smoothMax =
         smoothMax === null
             ? targetMax
             : MAX_ALPHA * targetMax + (1 - MAX_ALPHA) * smoothMax;
 
-    // Push data
-    chart.data.labels.push(time);
-    chart.data.datasets[0].data.push(smoothDownload.toFixed(2));
-    chart.data.datasets[1].data.push(smoothUpload.toFixed(2));
+    chart.data.labels.push("");
+    chart.data.datasets[0].data.push(smoothDownload);
 
-    // Apply Y-axis scaling
     chart.options.scales.y.max = smoothMax;
 
     if (chart.data.labels.length > 60) {
         chart.data.labels.shift();
-        chart.data.datasets.forEach(ds => ds.data.shift());
+        chart.data.datasets[0].data.shift();
     }
 
     chart.update();
 });
 
-
-ifaceSelect.addEventListener("change", (e) => {
-    smoothDownload = null;
-    smoothUpload = null;
-    smoothMax = 10;
-
-    chart.data.labels = [];
-    chart.data.datasets.forEach(d => d.data = []);
-
-    window.networkAPI.selectInterface(e.target.value);
+window.addEventListener("resize", () => {
+    chart.resize();
 });
